@@ -1,0 +1,280 @@
+@startuml KaskroutExpress
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package moteur {
+  class Caisse <<Singleton>> {
+    - {static} instance : Caisse
+    + {static} DUREE_JOURNEE : int = 150
+    - dinars : double
+    - clientsServis : int
+    - clientsPartis : int
+    - tempsRestant : int
+    - meilleurPourboire : double
+    - journal : List<String>
+    - hasard : Random
+    - Caisse()
+    + {static} getInstance() : Caisse
+    + reinitialiser() : void
+    + tick(secondes : int) : void
+    + estFermee() : boolean
+    + encaisser(prix : double, pourboire : double) : void
+    + clientParti() : void
+    + log(message : String) : void
+    + getChrono() : String
+    + getDinars() : double
+    + getClientsServis() : int
+    + getClientsPartis() : int
+    + getTempsRestant() : int
+    + getMeilleurPourboire() : double
+    + getJournal() : List<String>
+    + getHasard() : Random
+  }
+}
+
+package produit {
+  interface Produit <<Component (Composite)>> {
+    + getNom() : String
+    + getPrix() : double
+    + getDescription() : String
+    + getEnfants() : List<Produit>
+    + collecterSignatures(signatures : List<String>) : void
+  }
+  class Boisson <<Leaf>> {
+    - nom : String
+    - prix : double
+    + Boisson(nom : String, prix : double)
+    + getNom() : String
+    + getPrix() : double
+    + getDescription() : String
+    + collecterSignatures(signatures : List<String>) : void
+  }
+  class Plateau <<Composite>> {
+    - nom : String
+    - enfants : List<Produit>
+    + Plateau(nom : String)
+    + ajouter(p : Produit) : void
+    + vider() : void
+    + estVide() : boolean
+    + getNom() : String
+    + getEnfants() : List<Produit>
+    + getPrix() : double
+    + getDescription() : String
+    + collecterSignatures(signatures : List<String>) : void
+    + signatures() : List<String>
+  }
+  class Menu {
+    + {static} REDUCTION : double = 0.10
+    + Menu()
+    + getPrix() : double
+  }
+  Produit <|.. Boisson
+  Produit <|.. Plateau
+  Plateau <|-- Menu
+  Plateau o--> "0..*" Produit : enfants
+}
+
+package kaskrout {
+  interface Kaskrout <<Component (Decorator)>> {
+    + getIngredients() : List<String>
+    + getNom() : String
+    + collecterSignatures(signatures : List<String>) : void
+  }
+  class Pain <<ConcreteComponent>> {
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  abstract class IngredientDecorator <<Decorator>> {
+    # enveloppe : Kaskrout
+    # IngredientDecorator(enveloppe : Kaskrout)
+    + getEnveloppe() : Kaskrout
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+    # avec(ingredient : String) : List<String>
+  }
+  class Harissa {
+    + Harissa(k : Kaskrout)
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  class Thon {
+    + Thon(k : Kaskrout)
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  class Oeuf {
+    + Oeuf(k : Kaskrout)
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  class Frites {
+    + Frites(k : Kaskrout)
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  class Olives {
+    + Olives(k : Kaskrout)
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  class Fromage {
+    + Fromage(k : Kaskrout)
+    + getPrix() : double
+    + getDescription() : String
+    + getIngredients() : List<String>
+  }
+  Kaskrout <|.. Pain
+  Kaskrout <|.. IngredientDecorator
+  IngredientDecorator o--> "1" Kaskrout : enveloppe
+  IngredientDecorator <|-- Harissa
+  IngredientDecorator <|-- Thon
+  IngredientDecorator <|-- Oeuf
+  IngredientDecorator <|-- Frites
+  IngredientDecorator <|-- Olives
+  IngredientDecorator <|-- Fromage
+}
+Produit <|-- Kaskrout
+
+package client {
+  class Client <<Context (State)>> {
+    - nom : String
+    - commande : Plateau
+    - patienceMax : int
+    - patience : double
+    - etat : EtatClient
+    + Client(nom : String, commande : Plateau, patienceMax : int)
+    + attendre() : void
+    + estParti() : boolean
+    + recevoir(plateau : Plateau) : boolean
+    + changerEtat(nouvel : EtatClient) : void
+    + retirerPatience(secondes : double) : void
+    + ratioPatience() : double
+    + getNom() : String
+    + getCommande() : Plateau
+    + getEtat() : EtatClient
+    + getPatience() : double
+    + getPatienceMax() : int
+  }
+  interface EtatClient <<State>> {
+    + attendre(c : Client) : void
+    + mauvaisPlateau(c : Client) : void
+    + tauxPourboire() : double
+    + estParti() : boolean
+    + getNom() : String
+    + getEmoji() : String
+  }
+  abstract class EtatClientAbstrait {
+    + {static} PENALITE_ERREUR : int = 8
+    + attendre(c : Client) : void
+    + mauvaisPlateau(c : Client) : void
+    + estParti() : boolean
+    # verifierSeuils(c : Client) : void
+  }
+  class ClientPatient {
+    + tauxPourboire() : double
+    + getNom() : String
+    + getEmoji() : String
+  }
+  class ClientPresse {
+    + tauxPourboire() : double
+    + getNom() : String
+    + getEmoji() : String
+  }
+  class ClientEnerve {
+    + mauvaisPlateau(c : Client) : void
+    + tauxPourboire() : double
+    + getNom() : String
+    + getEmoji() : String
+  }
+  class ClientParti {
+    + attendre(c : Client) : void
+    + mauvaisPlateau(c : Client) : void
+    + tauxPourboire() : double
+    + estParti() : boolean
+    + getNom() : String
+    + getEmoji() : String
+  }
+  EtatClient <|.. EtatClientAbstrait
+  EtatClient <|.. ClientParti
+  EtatClientAbstrait <|-- ClientPatient
+  EtatClientAbstrait <|-- ClientPresse
+  EtatClientAbstrait <|-- ClientEnerve
+  Client --> "1" EtatClient : etat
+  EtatClient ..> Client : modifie
+}
+Client --> "1" Plateau : commande
+
+class Partie {
+  + {static} INGREDIENTS : Map<String, UnaryOperator<Kaskrout>>
+  + {static} PRIX_INGREDIENTS : Map<String, Double>
+  + {static} BOISSONS : Map<String, Double>
+  - {static} PRENOMS : String[]
+  - caisse : Caisse
+  - hasard : Random
+  - plateau : Plateau
+  - enPreparation : Kaskrout
+  - client : Client
+  - numeroClient : int
+  + Partie()
+  + tick() : void
+  + nouveauPain() : void
+  + ajouterIngredient(nom : String) : void
+  + poserSurPlateau() : void
+  + ajouterBoisson(nom : String) : void
+  + jeter() : void
+  + servir() : void
+  + estTerminee() : boolean
+  - nouveauClient() : void
+  - genererCommande() : Plateau
+  - kaskroutAleatoire() : Kaskrout
+  - boissonAleatoire() : Boisson
+  + getClient() : Client
+  + getPlateau() : Plateau
+  + getEnPreparation() : Kaskrout
+}
+
+class Main <<Console>> {
+  - {static} IN : Scanner
+  - {static} SECONDES_PAR_ACTION : int = 3
+  + {static} main(args : String[]) : void
+  - {static} afficher(p : Partie) : void
+  - {static} afficherProduit(p : Produit, indent : String) : void
+  - {static} numeroter(l : List<String>, debut : int) : String
+}
+
+package web {
+  class ServeurWeb <<Web>> {
+    - {static} PORT_PREFERE : int = 8765
+    - {static} DOSSIER_WEB : Path
+    - {static} partie : Partie
+    - {static} dernierLog : int
+    + {static} main(args : String[]) : void
+    - {static} demarrerSurPortLibre() : HttpServer
+    - {static} action(ex : HttpExchange) : void
+    - {static} etatJson() : String
+    - {static} produitJson(p : Produit) : String
+    - {static} codeDecorateur(k : Kaskrout) : String
+    - {static} fichierStatique(ex : HttpExchange) : void
+    - {static} repondreJson(ex : HttpExchange, json : String) : void
+    - {static} envoyer(ex : HttpExchange, code : int, type : String, corps : byte[]) : void
+    - {static} param(ex : HttpExchange, cle : String) : String
+  }
+}
+
+Caisse --> "1" Caisse : instance
+Partie --> "1" Caisse : caisse
+Partie --> "1" Plateau : plateau
+Partie --> "0..1" Kaskrout : enPreparation
+Partie --> "1" Client : client
+Client ..> Caisse : encaisse
+Main ..> Partie : joue
+ServeurWeb --> "0..1" Partie : partie
+@enduml
